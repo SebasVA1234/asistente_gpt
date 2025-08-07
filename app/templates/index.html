@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <title>FlashGPT Assistant</title>
+  </head>
+  <body style='font-family: Inter, "Noto Sans", sans-serif;'>
+    <div class="flex flex-col items-center bg-[#101a23] min-h-screen text-white">
+      <header class="w-full px-10 py-4 bg-[#0c131a] flex justify-between items-center">
+        <h1 class="text-xl font-bold">FlashGPT Assistant</h1>
+        <button id="loadDataBtn" class="bg-[#3d99f5] px-4 py-2 rounded">Load Data</button>
+      </header>
+      <main class="flex-1 w-full max-w-3xl p-6">
+        <!-- Mensaje general -->
+        <span id="loadDataMsg" class="block mb-4"></span>
+        <!-- Aquí se listarán los archivos fallidos -->
+        <div id="failedList" class="text-red-400"></div>
+      </main>
+    </div>
+
+    <script>
+      document.getElementById('loadDataBtn').onclick = async function () {
+        const btn = this;
+        const msg = document.getElementById('loadDataMsg');
+        const failedDiv = document.getElementById('failedList');
+        btn.disabled = true;
+        btn.textContent = "Loading...";
+        msg.textContent = "";
+        failedDiv.innerHTML = "";
+
+        try {
+          const res = await fetch("/load", { method: "POST" });
+          const data = await res.json();
+
+          if (data.success) {
+            msg.textContent = `✔️ ${data.count} docs procesados.`;
+
+            if (data.failed && data.failed.length) {
+              let html = '<p>⚠️ No se pudieron procesar:</p><ul class="list-disc pl-5">';
+              data.failed.forEach(file => {
+                html += `<li>${file}</li>`;
+              });
+              html += '</ul>';
+              failedDiv.innerHTML = html;
+            }
+          } else {
+            msg.textContent = `❌ Error: ${data.error || res.statusText}`;
+          }
+        } catch (err) {
+          msg.textContent = "❌ Error en conexión.";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Load Data";
+        }
+      };
+    </script>
+  </body>
+</html>

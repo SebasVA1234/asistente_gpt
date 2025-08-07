@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.env
+.venv/
+.mypy_cache/
+.pytest_cache/
+
+# Poetry
+/poetry.lock
+
+# VSCode
+.vscode/
+
+# Sistema
+.DS_Store
