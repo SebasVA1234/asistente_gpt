@@ -1,32 +1,37 @@
-# AsistenteGPT
+# Document text extractor
 
-Proyecto FastAPI para extraer texto de PDFs, DOCX y XLSX  
-y dejar los `.txt` listos para alimentar un LLM.
+Pulls the text out of PDF, DOCX and XLSX files and writes clean `.txt` ready to feed a
+language model.
 
-## Estructura
+Retrieval pipelines need plain text, but source documents rarely arrive that way. This
+handles the unglamorous first step: point it at a folder of mixed-format documents and
+get back one text file per document, with the formatting noise stripped.
 
-- `app/`  
-  - `controllers/`  
-  - `services/`  
-  - `templates/`  
-- `raw_data/`  
-- `vector_store/`  
-- `main.py`  
-- `start.sh`  
-- `.env`, `pyproject.toml`, etc.
-
-## Instalación
+## Running it
 
 ```bash
 poetry install
-cp .env.example .env       # y rellena tus claves y rutas
-chmod +x start.sh
-./start.sh
+cp .env.example .env     # fill in keys and paths
+./start.sh               # http://localhost:10000
+```
 
+Click **Load Data**. Extracted files land in `vector_store/`.
 
-Uso
-Abre tu navegador en http://localhost:10000/
+## Layout
 
-Haz clic en Load Data
+```
+app/
+  controllers/     HTTP routes
+  services/        Extraction per file type
+  templates/       Interface
+raw_data/          Source documents
+vector_store/      Extracted .txt output
+main.py            FastAPI entry point
+```
 
-Revisa vector_store/ para ver los .txt generados
+Configuration comes from the environment — nothing is hardcoded, and `.env` is
+git-ignored.
+
+## Stack
+
+FastAPI · Python · Poetry
